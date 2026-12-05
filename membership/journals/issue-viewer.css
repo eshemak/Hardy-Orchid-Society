@@ -4,32 +4,36 @@
   }
 }
 
-.issue-page {
-  margin: 2rem 0;
-  scroll-margin-top: 1rem;
-}
-
-.issue-page img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid #dce8dc;
-}
-
-.issue-page figcaption {
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-}
-
-.issue-page-picker nav {
+.reader-controls:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-bottom: 1rem;
 }
 
-.issue-page-picker nav a {
-  padding: 0.35rem 0.6rem;
+.reader-controls button,
+.reader-controls input {
+  min-height: 2.5rem;
+  font: inherit;
+}
+
+.reader-controls form {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.reader-controls input {
+  width: 4.5rem;
+}
+
+.page-container {
+  width: 100%;
+  overflow: auto;
+}
+
+.page-container canvas {
+  display: block;
   border: 1px solid #dce8dc;
-  border-radius: 0.25rem;
 }
