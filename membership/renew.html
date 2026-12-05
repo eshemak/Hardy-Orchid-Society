@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Renew membership – Hardy Orchid Society</title>
+  <link rel="stylesheet" href="/Hardy-Orchid-Society/style.css">
+  <style>
+    .paypal-box{background:#f0f7f2;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;margin:1.25rem 0}
+    .renew-field{display:flex;flex-direction:column;gap:.35rem;margin:1rem 0}
+    .renew-field label{font-weight:600}
+    .renew-field input,.renew-field select{padding:.55rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);font:inherit}
+    .preview-button{border:0;background:var(--color-primary);color:#fff;font:inherit;font-weight:700;padding:.7rem 1.35rem;border-radius:999px;opacity:.6;cursor:not-allowed}
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="site-main">
+    <div id="site-breadcrumbs" data-page-title="Renew membership" data-parent-title="Membership" data-parent-path="membership/index.html"></div>
+    <section class="intro-panel intro-panel--text-only">
+      <div class="intro-panel__content">
+        <span class="eyebrow">Membership</span>
+        <h1 class="page-title">Renew your membership</h1>
+        <p class="page-summary">Renew your Hardy Orchid Society membership for another year.</p>
+      </div>
+    </section>
+    <section class="text-card">
+      <h2>Pay with PayPal</h2>
+      <div class="paypal-box">
+        <p><strong>Preview only:</strong> PayPal renewal payments are not yet available. No payment or membership number will be sent.</p>
+        <div class="renew-field">
+          <label for="renewal-option">Annual membership</label>
+          <select id="renewal-option" name="renewal-option">
+            <option>UK Single – £17.00</option>
+            <option>UK Family – £20.00</option>
+            <option>Rest of Europe Single – £20.00</option>
+            <option>Rest of Europe Family – £23.00</option>
+            <option>Other countries Single – £25.00</option>
+            <option>Other countries Family – £28.00</option>
+          </select>
+        </div>
+        <div class="renew-field">
+          <label for="membership-number">Membership number (payment reference)</label>
+          <input type="text" id="membership-number" name="membership-number" autocomplete="off">
+        </div>
+        <button type="button" class="preview-button" disabled>Pay with PayPal</button>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/Hardy-Orchid-Society/shared/header.js"></script>
+  <script src="/Hardy-Orchid-Society/shared/footer.js"></script>
+</body>
+</html>
