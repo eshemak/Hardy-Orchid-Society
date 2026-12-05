@@ -60,9 +60,6 @@
         <button type="button" class="btn-secondary" id="btn-mailto-fallback">Open in email client</button>
       </div>
     </div>
-    <div class="alert alert-info">
-      <strong>Membership year:</strong> 1 May – 30 April. Joining after 1 February: choose current year (with back issues) or following year (15 months for 12). Enrolment fee is once only; waived for Standing Order.
-    </div>
     <h2>Subscription rates (new members)</h2>
     <div id="rates-table-wrap"></div>
     <div class="side-card">
@@ -80,16 +77,21 @@
           <form id="hos-join-form" novalidate>
             <div class="form-grid">
               <div class="form-group full"><label for="fullName">Name (Title, First & Surname) <span class="req">*</span></label><input type="text" id="fullName" name="fullName" required autocomplete="name"></div>
-              <div class="form-group full"><label for="partnerName">Partner (Family only)</label><input type="text" id="partnerName" name="partnerName"></div>
-              <div class="form-group full"><label for="address">Postal address <span class="req">*</span></label><textarea id="address" name="address" required rows="3"></textarea></div>
+              <div class="form-group full"><label for="partnerName">Partner name (Family only)</label><input type="text" id="partnerName" name="partnerName"></div>
+              <div class="form-group full"><label for="address">Address line 1 <span class="req">*</span></label><input type="text" id="address" name="address" required autocomplete="address-line1"></div>
+              <div class="form-group full"><label for="addressLine2">Address line 2 (optional)</label><input type="text" id="addressLine2" name="addressLine2" autocomplete="address-line2"></div>
+              <div class="form-group full"><label for="addressLine3">Address line 3 (optional)</label><input type="text" id="addressLine3" name="addressLine3" autocomplete="address-line3"></div>
               <div class="form-group"><label for="postcode">Postcode <span class="req">*</span></label><input type="text" id="postcode" name="postcode" required></div>
-              <div class="form-group"><label for="country">Country <span class="req">*</span></label><input type="text" id="country" name="country" required value="United Kingdom"></div>
+              <div class="form-group"><label for="country">Country (optional)</label><input type="text" id="country" name="country" value="United Kingdom"></div>
               <div class="form-group"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" required></div>
-              <div class="form-group"><label for="telephone">Telephone</label><input type="tel" id="telephone" name="telephone"></div>
-              <div class="form-group"><label for="mobile">Mobile</label><input type="tel" id="mobile" name="mobile"></div>
+              <div class="form-group"><label for="telephone">Telephone (optional)</label><input type="tel" id="telephone" name="telephone"></div>
+              <div class="form-group"><label for="mobile">Mobile (optional)</label><input type="tel" id="mobile" name="mobile"></div>
               <div class="section-label">Membership type</div>
               <div class="form-group full"><div class="checkbox-row"><label><input type="radio" name="membershipType" value="Single" checked> Single</label><label><input type="radio" name="membershipType" value="Family"> Family</label></div></div>
               <div class="form-group"><label for="region">Region <span class="req">*</span></label><select id="region" name="region" required><option value="UK">UK</option><option value="Europe">Rest of Europe</option><option value="Other">Other countries</option></select></div>
+              <div class="alert alert-info">
+                <strong>Membership year:</strong> 1 May – 30 April. Joining after 1 February: choose current year (with back issues) or following year (15 months for 12). Enrolment fee is once only; waived for Standing Order.
+              </div>
               <div class="form-group"><label for="yearChoice">Joining period</label><select id="yearChoice" name="yearChoice"><option value="Current year (with back issues)">Current year (with back issues)</option><option value="Following year (15 months for 12)">Following year (15 months for 12)</option></select></div>
               <div class="section-label">Payment</div>
               <div class="form-group full"><div class="checkbox-row"><label><input type="radio" name="paymentMethod" value="PayPal" checked> PayPal / card</label><label><input type="radio" name="paymentMethod" value="Cheque"> Cheque</label><label><input type="radio" name="paymentMethod" value="Cash"> Cash</label><label><input type="radio" name="paymentMethod" value="Standing Order"> Standing Order</label></div></div>

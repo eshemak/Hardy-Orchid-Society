@@ -109,7 +109,8 @@ function buildRatesTable() {
     return {
       fullName: form.fullName.value.trim(),
       partnerName: form.partnerName.value.trim(),
-      address: form.address.value.trim(),
+      address: [form.address.value, form.addressLine2.value, form.addressLine3.value]
+        .map(function (line) { return line.trim(); }).filter(Boolean).join("\n"),
       postcode: form.postcode.value.trim(),
       country: form.country.value.trim(),
       email: form.email.value.trim(),
