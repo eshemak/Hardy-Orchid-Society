@@ -33,7 +33,7 @@ function buildRatesTable() {
     ["Enrolment Fee", formatGBP(RATES.joining.UK.Family), formatGBP(RATES.joining.Europe.Family), "€5", formatGBP(RATES.joining.Other.Family), "$10"],
     ["Total enrolment", formatGBP(totalDue("UK", "Family")), formatGBP(totalDue("Europe", "Family")), "€35", formatGBP(totalDue("Other", "Family")), "$55"]
   ];
-  let h = '<table class="rates-table"><thead><tr><th rowspan="2"></th><th rowspan="2">UK</th><th colspan="2">Europe</th><th colspan="2">Other countries</th></tr><tr><th>£</th><th>Payment by cash only in euros</th><th>£</th><th>Payment by cash only in dollars</th></tr></thead><tbody>';
+  let h = '<table class="rates-table"><thead><tr><th rowspan="2"></th><th rowspan="2">UK</th><th colspan="2">Europe</th><th colspan="2">Rest of world</th></tr><tr><th>£</th><th>Payment by cash only in euros</th><th>£</th><th>Payment by cash only in dollars</th></tr></thead><tbody>';
   rows.forEach(function (r, i) {
     h += '<tr class="' + (i % 3 === 2 ? "total-row" : "") + '">';
     r.forEach(function (c) { h += "<td>" + c + "</td>"; });
@@ -60,16 +60,16 @@ function buildRatesTable() {
   buildRatesTable();
 
   var opts = [
-    ["UK Single", "UK", "Single"],
-    ["UK Family", "UK", "Family"],
-    ["Rest of Europe Single", "Europe", "Single"],
-    ["Rest of Europe Family", "Europe", "Family"],
-    ["Other Country Single", "Other", "Single"],
-    ["Other Country Family", "Other", "Family"]
+    ["UK Single", "UK", "Single", "UK Single"],
+    ["UK Family", "UK", "Family", "UK Family"],
+    ["Rest of Europe Single", "Europe", "Single", "Europe Single"],
+    ["Rest of Europe Family", "Europe", "Family", "Europe Family"],
+    ["Other Country Single", "Other", "Single", "Rest of world Single"],
+    ["Other Country Family", "Other", "Family", "Rest of world Family"]
   ];
   if (os0) {
     os0.innerHTML = opts.map(function (o) {
-      return '<option value="' + o[0] + '">' + o[0] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP</option>";
+      return '<option value="' + o[0] + '">' + o[3] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP</option>";
     }).join("");
   }
 
