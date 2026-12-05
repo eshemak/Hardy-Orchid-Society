@@ -33,7 +33,7 @@ function buildRatesTable() {
     ["Enrolment Fee", formatGBP(RATES.joining.UK.Family), formatGBP(RATES.joining.Europe.Family), "€5", formatGBP(RATES.joining.Other.Family), "$10"],
     ["Total enrolment", formatGBP(totalDue("UK", "Family")), formatGBP(totalDue("Europe", "Family")), "€35", formatGBP(totalDue("Other", "Family")), "$55"]
   ];
-  let h = '<table class="rates-table"><thead><tr><th rowspan="2"></th><th rowspan="2">UK</th><th colspan="2">Europe</th><th colspan="2">Other countries</th></tr><tr><th>£</th><th>€ (cash only)</th><th>£</th><th>Cash only</th></tr></thead><tbody>';
+  let h = '<table class="rates-table"><thead><tr><th rowspan="2"></th><th rowspan="2">UK</th><th colspan="2">Europe</th><th colspan="2">Other countries</th></tr><tr><th>£</th><th>Payment by cash only in euros</th><th>£</th><th>Payment by cash only in dollars</th></tr></thead><tbody>';
   rows.forEach(function (r, i) {
     h += '<tr class="' + (i % 3 === 2 ? "total-row" : "") + '">';
     r.forEach(function (c) { h += "<td>" + c + "</td>"; });
