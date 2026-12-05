@@ -1,9 +1,6 @@
 /* Hardy Orchid Society – membership join page logic
  * Edit RATES below when subscription prices change.
  * Also update the matching options on the PayPal hosted button.
- *
- * TEST: "Test £1" appears only in the PayPal dropdown (not the rates table).
- * Add the same option on the PayPal hosted button so checkout charges £1.00.
  */
 const RATES = {
   annual: {
@@ -15,8 +12,7 @@ const RATES = {
     UK: { Single: 5, Family: 5 },
     Europe: { Single: 5, Family: 5 },
     Other: { Single: 5, Family: 5 }
-  },
-  test: 1
+  }
 };
 
 function totalDue(r, t) {
@@ -51,7 +47,6 @@ function buildRatesTable() {
   var SECRETARY = "moira.tarrant@outlook.com";
   var STORAGE = "hos_join_v1";
   var API_BASE = "https://hos-membership-api-hardyorchidscoiety.vercel.app";
-  var TEST_OPTION = "Test £1";
 
   var form = document.getElementById("hos-join-form");
   if (!form) return;
@@ -64,27 +59,18 @@ function buildRatesTable() {
 
   buildRatesTable();
 
-  // PayPal dropdown only — rates table is real membership prices only
   var opts = [
     ["UK Single", "UK", "Single"],
     ["UK Family", "UK", "Family"],
     ["Rest of Europe Single", "Europe", "Single"],
     ["Rest of Europe Family", "Europe", "Family"],
     ["Other Country Single", "Other", "Single"],
-    ["Other Country Family", "Other", "Family"],
-    [TEST_OPTION, null, null, true]
+    ["Other Country Family", "Other", "Family"]
   ];
   if (os0) {
     os0.innerHTML = opts.map(function (o) {
-      if (o[3]) {
-        return '<option value="' + TEST_OPTION + '">' + TEST_OPTION + " " + formatGBP(RATES.test) + " GBP (payment test only)</option>";
-      }
       return '<option value="' + o[0] + '">' + o[0] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP</option>";
     }).join("");
-  }
-
-  function isTestMode() {
-    return !!(os0 && os0.value === TEST_OPTION);
   }
 
   function sync() {
@@ -95,17 +81,12 @@ function buildRatesTable() {
       Europe: { Single: "Rest of Europe Single", Family: "Rest of Europe Family" },
       Other: { Single: "Other Country Single", Family: "Other Country Family" }
     };
-    // Do not overwrite PayPal selection when user has chosen Test £1
-    if (os0 && !isTestMode() && map[region] && map[region][type]) {
+    if (os0 && map[region] && map[region][type]) {
       os0.value = map[region][type];
     }
     var hint = document.getElementById("price-hint");
     if (hint) {
-      if (isTestMode()) {
-        hint.textContent = "Test payment: " + formatGBP(RATES.test) + " (not a membership rate)";
-      } else {
-        hint.textContent = "Total: " + formatGBP(totalDue(region, type));
-      }
+      hint.textContent = "Total: " + formatGBP(totalDue(region, type));
     }
   }
 
@@ -125,7 +106,6 @@ function buildRatesTable() {
     if (form.shareAddress && form.shareAddress.checked) share.push("postal address");
     var interests = Array.prototype.slice.call(form.querySelectorAll('input[name="interest"]:checked'))
       .map(function (c) { return c.value; }).join("; ") || "None";
-    var test = isTestMode();
     return {
       fullName: form.fullName.value.trim(),
       partnerName: form.partnerName.value.trim(),
@@ -145,15 +125,14 @@ function buildRatesTable() {
       heardAbout: form.heardAbout ? form.heardAbout.value.trim() : "",
       notes: form.notes ? form.notes.value.trim() : "",
       selectedPayPalOption: os0 ? os0.value : "",
-      totalDue: test ? RATES.test : totalDue(form.region ? form.region.value : "UK", type || "Single"),
-      isTestPayment: test
+      totalDue: totalDue(form.region ? form.region.value : "UK", type || "Single")
     };
   }
 
   function body(d, paid) {
     d = d || data();
     return [
-      "HOS MEMBERSHIP APPLICATION" + (d.isTestPayment ? " [TEST £1 PAYMENT]" : ""),
+      "HOS MEMBERSHIP APPLICATION",
       "",
       "Name: " + d.fullName,
       "Partner: " + (d.partnerName || "—"),
@@ -170,7 +149,7 @@ function buildRatesTable() {
       "Region: " + d.region,
       "Period: " + d.yearChoice,
       "Option: " + d.selectedPayPalOption,
-      "Amount: " + formatGBP(d.totalDue) + (d.isTestPayment ? " (TEST ONLY)" : ""),
+      "Amount: " + formatGBP(d.totalDue),
       "",
       "Payment: " + d.paymentMethod,
       "PayPal confirmed: " + (paid ? "YES" : d.paypalPaid ? "Indicated" : "No"),
@@ -187,7 +166,7 @@ function buildRatesTable() {
       "mailto:" +
       encodeURIComponent(SECRETARY) +
       "?subject=" +
-      encodeURIComponent("HOS Membership Application – " + d.fullName + (d.isTestPayment ? " [TEST £1]" : "") + (paid ? " (PayPal paid)" : "")) +
+      encodeURIComponent("HOS Membership Application – " + d.fullName + (paid ? " (PayPal paid)" : "")) +
       "&body=" +
       encodeURIComponent(body(d, paid));
   }
