@@ -1,1 +1,150 @@
-PLACEHOLDER_WILL_FAIL
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join or renew membership – Hardy Orchid Society</title>
+  <link rel="stylesheet" href="/Hardy-Orchid-Society/style.css">
+  <style>
+    .rates-table{width:100%;border-collapse:collapse;margin:1.25rem 0;font-size:.98rem;background:var(--color-surface);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-soft)}
+    .rates-table th,.rates-table td{padding:.7rem .9rem;border:1px solid var(--color-border);text-align:left}
+    .rates-table th{background:#e8f3eb;color:var(--color-primary-dark);font-weight:700}
+    .rates-table tr:nth-child(even) td{background:#f6faf7}
+    .rates-table .total-row td{font-weight:700;background:#eef7f0}
+    .form-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1.5rem;box-shadow:var(--shadow-soft);margin-bottom:1.75rem}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.25rem}
+    @media(max-width:720px){.form-grid{grid-template-columns:1fr}}
+    .form-group{display:flex;flex-direction:column;gap:.35rem}
+    .form-group.full{grid-column:1/-1}
+    .form-group label{font-weight:600;font-size:.95rem}
+    .form-group label .req{color:#c53030}
+    .form-group input,.form-group select,.form-group textarea{padding:.55rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);font:inherit}
+    .checkbox-row{display:flex;flex-wrap:wrap;gap:.65rem 1.25rem}
+    .checkbox-row label{display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer}
+    .section-label{font-weight:700;margin:1.1rem 0 .4rem;color:var(--color-primary-dark);grid-column:1/-1}
+    .btn-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+    .btn-primary{appearance:none;border:none;background:var(--color-primary);color:#fff;font:inherit;font-weight:700;padding:.7rem 1.35rem;border-radius:999px;cursor:pointer}
+    .btn-secondary{appearance:none;border:2px solid var(--color-primary);background:transparent;color:var(--color-primary-dark);font:inherit;font-weight:700;padding:.6rem 1.2rem;border-radius:999px;cursor:pointer}
+    .paypal-box{background:#f0f7f2;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;margin:1.25rem 0}
+    .alert{padding:.9rem 1.1rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.98rem}
+    .alert-info{background:#ebf8ff;border:1px solid #90cdf4;color:#2c5282}
+    .alert-warn{background:#fffaf0;border:1px solid #f6ad55;color:#9c4221}
+    .alert-success{background:#f0fff4;border:1px solid #9ae6b4;color:#276749}
+    .alert-success[hidden],#paid-actions[hidden]{display:none}
+    .two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;margin-top:1.5rem}
+    @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+    .side-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;box-shadow:var(--shadow-soft);height:fit-content}
+    .price-display{font-size:1.35rem;font-weight:700;color:var(--color-primary-dark);margin:.5rem 0 1rem}
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="site-main">
+    <div id="site-breadcrumbs" data-page-title="Join or renew membership" data-parent-title="Membership" data-parent-path="membership/index.html"></div>
+    <section class="intro-panel">
+      <div class="intro-panel__content">
+        <span class="eyebrow">Membership</span>
+        <h1 class="page-title">Join the Hardy Orchid Society</h1>
+        <p class="page-summary">The Hardy Orchid Society is always pleased to welcome new members. Members receive four copies of the <em>Journal of the Hardy Orchid Society</em> per year and may take part in all HOS activities.</p>
+      </div>
+    </section>
+    <div class="alert alert-success" id="paid-success" hidden>
+      <strong>Thank you – payment received.</strong>
+      <span id="paid-status-text">Preparing your application…</span>
+      <div class="btn-row" id="paid-actions" hidden>
+        <button type="button" class="btn-primary" id="btn-send-after-pay">Send application now</button>
+        <button type="button" class="btn-secondary" id="btn-mailto-fallback">Open in email client</button>
+      </div>
+    </div>
+    <div class="alert alert-info">
+      <strong>Membership year:</strong> 1 May – 30 April. Joining after 1 February: choose current year (with back issues) or following year (15 months for 12). Enrolment fee is once only; waived for Standing Order.
+    </div>
+    <h2>Subscription rates (new members)</h2>
+    <div id="rates-table-wrap"></div>
+    <p style="font-size:.92rem;color:var(--color-muted)">* Cash only for € or US$. PayPal accepts cards in GBP.</p>
+    <div class="two-col">
+      <div>
+        <div class="form-card">
+          <h2>Online membership application</h2>
+          <p style="color:var(--color-muted)">Complete the form, then pay with PayPal if chosen. After PayPal you return here and the application can be sent to the Membership Secretary.</p>
+          <div class="alert alert-success" id="form-success" hidden>Application prepared / sent.</div>
+          <form id="hos-join-form" novalidate>
+            <div class="form-grid">
+              <div class="form-group full"><label for="fullName">Name (Title, First & Surname) <span class="req">*</span></label><input type="text" id="fullName" name="fullName" required autocomplete="name"></div>
+              <div class="form-group full"><label for="partnerName">Partner (Family only)</label><input type="text" id="partnerName" name="partnerName"></div>
+              <div class="form-group full"><label for="address">Postal address <span class="req">*</span></label><textarea id="address" name="address" required rows="3"></textarea></div>
+              <div class="form-group"><label for="postcode">Postcode <span class="req">*</span></label><input type="text" id="postcode" name="postcode" required></div>
+              <div class="form-group"><label for="country">Country <span class="req">*</span></label><input type="text" id="country" name="country" required value="United Kingdom"></div>
+              <div class="form-group"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" required></div>
+              <div class="form-group"><label for="telephone">Telephone</label><input type="tel" id="telephone" name="telephone"></div>
+              <div class="form-group"><label for="mobile">Mobile</label><input type="tel" id="mobile" name="mobile"></div>
+              <div class="section-label">Membership type</div>
+              <div class="form-group full"><div class="checkbox-row"><label><input type="radio" name="membershipType" value="Single" checked> Single</label><label><input type="radio" name="membershipType" value="Family"> Family</label></div></div>
+              <div class="form-group"><label for="region">Region <span class="req">*</span></label><select id="region" name="region" required><option value="UK">UK</option><option value="Europe">Rest of Europe</option><option value="Other">Other countries</option></select></div>
+              <div class="form-group"><label for="yearChoice">Joining period</label><select id="yearChoice" name="yearChoice"><option value="Current year (with back issues)">Current year (with back issues)</option><option value="Following year (15 months for 12)">Following year (15 months for 12)</option></select></div>
+              <div class="section-label">Payment</div>
+              <div class="form-group full"><div class="checkbox-row"><label><input type="radio" name="paymentMethod" value="PayPal" checked> PayPal / card</label><label><input type="radio" name="paymentMethod" value="Cheque"> Cheque</label><label><input type="radio" name="paymentMethod" value="Cash"> Cash</label><label><input type="radio" name="paymentMethod" value="Standing Order"> Standing Order</label></div></div>
+              <div class="form-group full"><label><input type="checkbox" id="paypalPaid" name="paypalPaid"> I have paid / will pay via PayPal</label></div>
+              <div class="section-label">May we share with other members?</div>
+              <div class="form-group full"><div class="checkbox-row"><label><input type="checkbox" name="sharePhone" value="yes"> Phone</label><label><input type="checkbox" name="shareEmail" value="yes"> Email</label><label><input type="checkbox" name="shareAddress" value="yes"> Address</label></div></div>
+              <div class="section-label">Interests</div>
+              <div class="form-group full"><div class="checkbox-row">
+                <label><input type="checkbox" name="interest" value="Growing and propagation"> Growing</label>
+                <label><input type="checkbox" name="interest" value="Conservation"> Conservation</label>
+                <label><input type="checkbox" name="interest" value="Field trips within the UK"> Field trips</label>
+                <label><input type="checkbox" name="interest" value="Photography"> Photography</label>
+                <label><input type="checkbox" name="interest" value="Meetings"> Meetings</label>
+                <label><input type="checkbox" name="interest" value="Taxonomy"> Taxonomy</label>
+                <label><input type="checkbox" name="interest" value="Science"> Science</label>
+              </div></div>
+              <div class="form-group full"><label for="heardAbout">Where did you hear about HOS?</label><input type="text" id="heardAbout" name="heardAbout"></div>
+              <div class="form-group full"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="2"></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Send application by email</button>
+              <button type="button" class="btn-secondary" id="btn-save">Save for PayPal</button>
+            </div>
+          </form>
+        </div>
+        <div class="form-card">
+          <h2>Pay with PayPal</h2>
+          <div class="alert alert-warn"><strong>Important:</strong> Also send the application form so the Membership Secretary has your details.</div>
+          <div class="paypal-box">
+            <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" id="paypal-form">
+              <input type="hidden" name="cmd" value="_s-xclick">
+              <input type="hidden" name="hosted_button_id" value="5WA64DKPFMG62">
+              <input type="hidden" name="currency_code" value="GBP">
+              <input type="hidden" name="return" id="paypal-return" value="">
+              <input type="hidden" name="cancel_return" id="paypal-cancel" value="">
+              <label for="os0"><strong>New HOS Membership</strong></label><br>
+              <select name="os0" id="os0"></select>
+              <p class="price-display" id="price-hint">Total: —</p>
+              <input type="image" src="https://www.paypalobjects.com/en_US/GB/i/btn/btn_buynowCC_LG.gif" name="submit" alt="PayPal">
+            </form>
+            <p style="font-size:.88rem;color:var(--color-muted)">To change prices, edit the <code>RATES</code> object in <code>join-app.js</code>, and update the PayPal hosted button to match.</p>
+          </div>
+        </div>
+      </div>
+      <aside>
+        <div class="side-card">
+          <h3>Membership Secretary</h3>
+          <p><strong>Moira Tarrant</strong><br>Bumbys, Fox Road, Mashbury<br>Chelmsford CM1 4TJ</p>
+          <p>Email: <a class="inline-link" href="mailto:moira.tarrant@outlook.com">moira.tarrant@outlook.com</a></p>
+        </div>
+        <div class="side-card" style="margin-top:1.25rem">
+          <h3>Other forms</h3>
+          <ul>
+            <li><a class="inline-link" href="https://hardyorchidsociety.org/membership/HOS%20Membership%202015editable.pdf" target="_blank" rel="noopener">Editable PDF</a></li>
+            <li><a class="inline-link" href="https://hardyorchidsociety.org/membership/HOS%20Membership%202015.pdf" target="_blank" rel="noopener">Printable PDF</a></li>
+            <li><a class="inline-link" href="https://hardyorchidsociety.org/membership/Bank_mandate.pdf" target="_blank" rel="noopener">Standing Order</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/Hardy-Orchid-Society/shared/header.js"></script>
+  <script src="/Hardy-Orchid-Society/shared/footer.js"></script>
+  <script src="/Hardy-Orchid-Society/membership/join-app.js"></script>
+</body>
+</html>
