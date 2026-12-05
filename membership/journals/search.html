@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search the Journal Archive – Hardy Orchid Society</title>
+  <link rel="stylesheet" href="/Hardy-Orchid-Society/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="site-main">
+    <div id="site-breadcrumbs" data-page-title="Search" data-parent-title="Journal &amp; Newsletters" data-parent-path="membership/journal.html"></div>
+    <section class="text-card">
+      <h1>Search the Journal Archive</h1>
+      <p>Search issue titles, dates and extracted text from the available journals and newsletters. Some older text may contain recognition errors.</p>
+      <form id="archive-search" role="search">
+        <label for="archive-query">Search terms</label>
+        <input id="archive-query" name="q" type="search" required>
+        <button type="submit">Search</button>
+      </form>
+      <p id="search-status" role="status" aria-live="polite"></p>
+      <div id="search-results"></div>
+      <noscript><p>Search requires JavaScript. You can still browse the <a href="article-index.html">article index</a> and <a href="index.html">issues</a>.</p></noscript>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/Hardy-Orchid-Society/shared/header.js"></script>
+  <script src="/Hardy-Orchid-Society/shared/footer.js"></script>
+  <script src="search.js" defer></script>
+</body>
+</html>
