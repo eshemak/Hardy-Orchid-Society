@@ -46,8 +46,7 @@ function buildRatesTable() {
 (function () {
   var SECRETARY = "moira.tarrant@outlook.com";
   var STORAGE = "hos_join_v1";
-  // Set this after deploying the Vercel API, e.g. "https://hos-membership-api.vercel.app"
-  var API_BASE = "";
+  var API_BASE = "https://hos-membership-api-hardyorchidscoiety.vercel.app";
 
   var form = document.getElementById("hos-join-form");
   if (!form) return;
@@ -175,11 +174,45 @@ function buildRatesTable() {
     try { return JSON.parse(localStorage.getItem(STORAGE) || "null"); } catch (e) { return null; }
   }
 
+  async function sendViaApi(d, paid) {
+    if (!API_BASE) return false;
+    var payload = Object.assign({}, d || data(), { paymentConfirmed: !!paid });
+    var res = await fetch(API_BASE.replace(/\/$/, "") + "/api/send-application", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      var err = {};
+      try { err = await res.json(); } catch (e) {}
+      throw new Error(err.error || ("HTTP " + res.status));
+    }
+    return true;
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (!form.reportValidity()) return;
     save();
-    mailto(null, false);
+    var d = data();
+    if (API_BASE) {
+      sendViaApi(d, false)
+        .then(function () {
+          var fs = document.getElementById("form-success");
+          if (fs) {
+            fs.hidden = false;
+            fs.textContent = "Application sent to the Membership Secretary.";
+          }
+          try { localStorage.removeItem(STORAGE); } catch (e) {}
+        })
+        .catch(function () {
+          mailto(d, false);
+          var fs = document.getElementById("form-success");
+          if (fs) fs.hidden = false;
+        });
+      return;
+    }
+    mailto(d, false);
     var fs = document.getElementById("form-success");
     if (fs) fs.hidden = false;
   });
@@ -204,14 +237,42 @@ function buildRatesTable() {
       if (form.paypalPaid) form.paypalPaid.checked = true;
     }
     var st = document.getElementById("paid-status-text");
-    if (st) st.textContent = "Click below to send your application to the Membership Secretary.";
     var acts = document.getElementById("paid-actions");
-    if (acts) acts.hidden = false;
+    var dPaid = Object.assign({}, saved || data(), { paymentConfirmed: true, paypalPaid: true });
+
+    function showManual() {
+      if (st) st.textContent = "Click below to send your application to the Membership Secretary.";
+      if (acts) acts.hidden = false;
+    }
+
+    if (API_BASE) {
+      if (st) st.textContent = "Sending your application to the Membership Secretary…";
+      sendViaApi(dPaid, true)
+        .then(function () {
+          if (st) st.textContent = "Application sent successfully. The Membership Secretary has been notified.";
+          try { localStorage.removeItem(STORAGE); } catch (e) {}
+          if (history && history.replaceState) history.replaceState({}, "", base);
+        })
+        .catch(function () { showManual(); });
+    } else {
+      showManual();
+    }
+
     var btnSend = document.getElementById("btn-send-after-pay");
     if (btnSend) {
       btnSend.addEventListener("click", function () {
-        mailto(load() || data(), true);
-        try { localStorage.removeItem(STORAGE); } catch (e) {}
+        var d2 = load() || data();
+        if (API_BASE) {
+          sendViaApi(d2, true)
+            .then(function () {
+              if (st) st.textContent = "Application sent successfully.";
+              if (acts) acts.hidden = true;
+              try { localStorage.removeItem(STORAGE); } catch (e) {}
+            })
+            .catch(function () { mailto(d2, true); });
+        } else {
+          mailto(d2, true);
+        }
       });
     }
     var btnMail = document.getElementById("btn-mailto-fallback");
