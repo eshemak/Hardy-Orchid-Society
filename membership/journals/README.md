@@ -5,3 +5,5 @@ The archive contains public, redacted copies of issues. Check each issue for per
 When adding an issue, create a reader page following the existing examples, and update `index.html`, `article-index.html` and `search-data.json`. Each search-data entry contains the issue's `title`, `date`, relative `pdf` and `viewer` filenames, and a `pages` array of extracted text in PDF page order. Include correctly transcribed article titles and authors in the appropriate page text when OCR is inaccurate. Search data is public, so review it as carefully as the PDF. Search results link to the reader with a `#page-N` fragment.
 
 The website reader uses the locally hosted PDF.js 4.10.38 distribution, including its Apache 2.0 license in `pdfjs/LICENSE`. It renders nearby pages of the redacted PDF as the reader scrolls, without sending the document to a third party.
+
+When changing reader markup or assets incompatibly, update the version query on both reader asset URLs and the issue links in the archive and search data so visitors receive matching files rather than cached older versions.

@@ -146,7 +146,15 @@ function refreshRendering() {
   goToPage(currentPage);
 }
 
-try {
+if (!pageList && document.getElementById("page-canvas")) {
+  const updatedUrl = new URL(window.location.href);
+  if (updatedUrl.searchParams.get("reader") === "2") {
+    status.textContent = "The reader could not be updated. Please refresh the page or download the PDF.";
+  } else {
+    updatedUrl.searchParams.set("reader", "2");
+    window.location.replace(updatedUrl.href);
+  }
+} else try {
   documentPdf = await pdfjs.getDocument({
     url: reader.dataset.pdf,
     isEvalSupported: false,

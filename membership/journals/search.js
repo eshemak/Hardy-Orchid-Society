@@ -22,7 +22,7 @@
     results.replaceChildren();
     try {
       if (!data) {
-        const response = await fetch("search-data.json");
+        const response = await fetch("search-data.json?v=2");
         if (!response.ok) throw new Error(`Search data returned ${response.status}`);
         data = await response.json();
       }
