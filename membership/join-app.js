@@ -1,6 +1,9 @@
 /* Hardy Orchid Society – membership join page logic
  * Edit RATES below when subscription prices change.
  * Also update the matching options on the PayPal hosted button.
+ *
+ * TEST OPTION: "Test £1" charges £1.00 for payment flow testing.
+ * You must add the same option on the PayPal hosted button for it to charge £1.
  */
 const RATES = {
   annual: {
@@ -12,10 +15,12 @@ const RATES = {
     UK: { Single: 5, Family: 5 },
     Europe: { Single: 5, Family: 5 },
     Other: { Single: 5, Family: 5 }
-  }
+  },
+  test: 1
 };
 
-function totalDue(r, t) {
+function totalDue(r, t, isTest) {
+  if (isTest) return RATES.test;
   return RATES.annual[r][t] + RATES.joining[r][t];
 }
 function formatGBP(n) {
@@ -47,6 +52,7 @@ function buildRatesTable() {
   var SECRETARY = "moira.tarrant@outlook.com";
   var STORAGE = "hos_join_v1";
   var API_BASE = "https://hos-membership-api-hardyorchidscoiety.vercel.app";
+  var TEST_OPTION = "Test £1";
 
   var form = document.getElementById("hos-join-form");
   if (!form) return;
@@ -59,36 +65,72 @@ function buildRatesTable() {
 
   buildRatesTable();
 
+  // Inject a Test (£1) membership type radio if the form has membershipType radios
+  var typeRow = form.querySelector('input[name="membershipType"]');
+  if (typeRow) {
+    var typeContainer = typeRow.closest(".checkbox-row") || typeRow.parentElement;
+    if (typeContainer && !form.querySelector('input[name="membershipType"][value="Test"]')) {
+      var lab = document.createElement("label");
+      lab.innerHTML = '<input type="radio" name="membershipType" value="Test"> Test (£1)';
+      typeContainer.appendChild(lab);
+    }
+  }
+
   var opts = [
     ["UK Single", "UK", "Single"],
     ["UK Family", "UK", "Family"],
     ["Rest of Europe Single", "Europe", "Single"],
     ["Rest of Europe Family", "Europe", "Family"],
     ["Other Country Single", "Other", "Single"],
-    ["Other Country Family", "Other", "Family"]
+    ["Other Country Family", "Other", "Family"],
+    [TEST_OPTION, "UK", "Single", true]
   ];
   if (os0) {
     os0.innerHTML = opts.map(function (o) {
-      return '<option value="' + o[0] + '">' + o[0] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP</option>";
+      var isTest = !!o[3];
+      var label = isTest
+        ? TEST_OPTION + " " + formatGBP(RATES.test) + " GBP (payment test only)"
+        : o[0] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP";
+      return '<option value="' + o[0] + '">' + label + "</option>";
     }).join("");
+  }
+
+  function isTestMode() {
+    var type = (form.querySelector('input[name="membershipType"]:checked') || {}).value || "";
+    if (type === "Test") return true;
+    if (os0 && os0.value === TEST_OPTION) return true;
+    return false;
   }
 
   function sync() {
     var type = (form.querySelector('input[name="membershipType"]:checked') || {}).value || "Single";
-    var region = form.region.value;
+    var region = form.region ? form.region.value : "UK";
     var map = {
       UK: { Single: "UK Single", Family: "UK Family" },
       Europe: { Single: "Rest of Europe Single", Family: "Rest of Europe Family" },
       Other: { Single: "Other Country Single", Family: "Other Country Family" }
     };
-    if (os0) os0.value = map[region][type];
+    if (os0) {
+      if (type === "Test") {
+        os0.value = TEST_OPTION;
+      } else if (map[region] && map[region][type]) {
+        os0.value = map[region][type];
+      }
+    }
     var hint = document.getElementById("price-hint");
-    if (hint) hint.textContent = "Total: " + formatGBP(totalDue(region, type));
+    if (hint) {
+      var amount = isTestMode() ? RATES.test : totalDue(region, type === "Test" ? "Single" : type);
+      hint.textContent = isTestMode()
+        ? "Test payment: " + formatGBP(amount) + " (not a real membership rate)"
+        : "Total: " + formatGBP(amount);
+    }
   }
+
   form.querySelectorAll('input[name="membershipType"]').forEach(function (r) {
     r.addEventListener("change", sync);
   });
-  form.region.addEventListener("change", sync);
+  if (form.region) form.region.addEventListener("change", sync);
+  if (os0) os0.addEventListener("change", sync);
   sync();
 
   function data() {
@@ -100,6 +142,7 @@ function buildRatesTable() {
     if (form.shareAddress && form.shareAddress.checked) share.push("postal address");
     var interests = Array.prototype.slice.call(form.querySelectorAll('input[name="interest"]:checked'))
       .map(function (c) { return c.value; }).join("; ") || "None";
+    var test = isTestMode();
     return {
       fullName: form.fullName.value.trim(),
       partnerName: form.partnerName.value.trim(),
@@ -110,23 +153,24 @@ function buildRatesTable() {
       telephone: form.telephone.value.trim(),
       mobile: form.mobile.value.trim(),
       membershipType: type,
-      region: form.region.value,
-      yearChoice: form.yearChoice.value,
+      region: form.region ? form.region.value : "",
+      yearChoice: form.yearChoice ? form.yearChoice.value : "",
       paymentMethod: pay,
-      paypalPaid: form.paypalPaid.checked,
+      paypalPaid: form.paypalPaid ? form.paypalPaid.checked : false,
       share: share,
       interests: interests,
-      heardAbout: form.heardAbout.value.trim(),
-      notes: form.notes.value.trim(),
+      heardAbout: form.heardAbout ? form.heardAbout.value.trim() : "",
+      notes: form.notes ? form.notes.value.trim() : "",
       selectedPayPalOption: os0 ? os0.value : "",
-      totalDue: totalDue(form.region.value, type || "Single")
+      totalDue: test ? RATES.test : totalDue(form.region ? form.region.value : "UK", type === "Test" || type === "Family" ? (type === "Test" ? "Single" : type) : (type || "Single")),
+      isTestPayment: test
     };
   }
 
   function body(d, paid) {
     d = d || data();
     return [
-      "HOS MEMBERSHIP APPLICATION",
+      "HOS MEMBERSHIP APPLICATION" + (d.isTestPayment ? " [TEST £1 PAYMENT]" : ""),
       "",
       "Name: " + d.fullName,
       "Partner: " + (d.partnerName || "—"),
@@ -143,7 +187,7 @@ function buildRatesTable() {
       "Region: " + d.region,
       "Period: " + d.yearChoice,
       "Option: " + d.selectedPayPalOption,
-      "Amount: " + formatGBP(d.totalDue),
+      "Amount: " + formatGBP(d.totalDue) + (d.isTestPayment ? " (TEST ONLY)" : ""),
       "",
       "Payment: " + d.paymentMethod,
       "PayPal confirmed: " + (paid ? "YES" : d.paypalPaid ? "Indicated" : "No"),
@@ -160,7 +204,7 @@ function buildRatesTable() {
       "mailto:" +
       encodeURIComponent(SECRETARY) +
       "?subject=" +
-      encodeURIComponent("HOS Membership Application – " + d.fullName + (paid ? " (PayPal paid)" : "")) +
+      encodeURIComponent("HOS Membership Application – " + d.fullName + (d.isTestPayment ? " [TEST £1]" : "") + (paid ? " (PayPal paid)" : "")) +
       "&body=" +
       encodeURIComponent(body(d, paid));
   }
