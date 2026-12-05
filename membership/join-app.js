@@ -2,8 +2,8 @@
  * Edit RATES below when subscription prices change.
  * Also update the matching options on the PayPal hosted button.
  *
- * TEST OPTION: "Test £1" charges £1.00 for payment flow testing.
- * You must add the same option on the PayPal hosted button for it to charge £1.
+ * TEST: "Test £1" appears only in the PayPal dropdown (not the rates table).
+ * Add the same option on the PayPal hosted button so checkout charges £1.00.
  */
 const RATES = {
   annual: {
@@ -19,8 +19,7 @@ const RATES = {
   test: 1
 };
 
-function totalDue(r, t, isTest) {
-  if (isTest) return RATES.test;
+function totalDue(r, t) {
   return RATES.annual[r][t] + RATES.joining[r][t];
 }
 function formatGBP(n) {
@@ -65,17 +64,7 @@ function buildRatesTable() {
 
   buildRatesTable();
 
-  // Inject a Test (£1) membership type radio if the form has membershipType radios
-  var typeRow = form.querySelector('input[name="membershipType"]');
-  if (typeRow) {
-    var typeContainer = typeRow.closest(".checkbox-row") || typeRow.parentElement;
-    if (typeContainer && !form.querySelector('input[name="membershipType"][value="Test"]')) {
-      var lab = document.createElement("label");
-      lab.innerHTML = '<input type="radio" name="membershipType" value="Test"> Test (£1)';
-      typeContainer.appendChild(lab);
-    }
-  }
-
+  // PayPal dropdown only — rates table is real membership prices only
   var opts = [
     ["UK Single", "UK", "Single"],
     ["UK Family", "UK", "Family"],
@@ -83,23 +72,19 @@ function buildRatesTable() {
     ["Rest of Europe Family", "Europe", "Family"],
     ["Other Country Single", "Other", "Single"],
     ["Other Country Family", "Other", "Family"],
-    [TEST_OPTION, "UK", "Single", true]
+    [TEST_OPTION, null, null, true]
   ];
   if (os0) {
     os0.innerHTML = opts.map(function (o) {
-      var isTest = !!o[3];
-      var label = isTest
-        ? TEST_OPTION + " " + formatGBP(RATES.test) + " GBP (payment test only)"
-        : o[0] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP";
-      return '<option value="' + o[0] + '">' + label + "</option>";
+      if (o[3]) {
+        return '<option value="' + TEST_OPTION + '">' + TEST_OPTION + " " + formatGBP(RATES.test) + " GBP (payment test only)</option>";
+      }
+      return '<option value="' + o[0] + '">' + o[0] + " " + formatGBP(totalDue(o[1], o[2])) + " GBP</option>";
     }).join("");
   }
 
   function isTestMode() {
-    var type = (form.querySelector('input[name="membershipType"]:checked') || {}).value || "";
-    if (type === "Test") return true;
-    if (os0 && os0.value === TEST_OPTION) return true;
-    return false;
+    return !!(os0 && os0.value === TEST_OPTION);
   }
 
   function sync() {
@@ -110,19 +95,17 @@ function buildRatesTable() {
       Europe: { Single: "Rest of Europe Single", Family: "Rest of Europe Family" },
       Other: { Single: "Other Country Single", Family: "Other Country Family" }
     };
-    if (os0) {
-      if (type === "Test") {
-        os0.value = TEST_OPTION;
-      } else if (map[region] && map[region][type]) {
-        os0.value = map[region][type];
-      }
+    // Do not overwrite PayPal selection when user has chosen Test £1
+    if (os0 && !isTestMode() && map[region] && map[region][type]) {
+      os0.value = map[region][type];
     }
     var hint = document.getElementById("price-hint");
     if (hint) {
-      var amount = isTestMode() ? RATES.test : totalDue(region, type === "Test" ? "Single" : type);
-      hint.textContent = isTestMode()
-        ? "Test payment: " + formatGBP(amount) + " (not a real membership rate)"
-        : "Total: " + formatGBP(amount);
+      if (isTestMode()) {
+        hint.textContent = "Test payment: " + formatGBP(RATES.test) + " (not a membership rate)";
+      } else {
+        hint.textContent = "Total: " + formatGBP(totalDue(region, type));
+      }
     }
   }
 
@@ -162,7 +145,7 @@ function buildRatesTable() {
       heardAbout: form.heardAbout ? form.heardAbout.value.trim() : "",
       notes: form.notes ? form.notes.value.trim() : "",
       selectedPayPalOption: os0 ? os0.value : "",
-      totalDue: test ? RATES.test : totalDue(form.region ? form.region.value : "UK", type === "Test" || type === "Family" ? (type === "Test" ? "Single" : type) : (type || "Single")),
+      totalDue: test ? RATES.test : totalDue(form.region ? form.region.value : "UK", type || "Single"),
       isTestPayment: test
     };
   }
