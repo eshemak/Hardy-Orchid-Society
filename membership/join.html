@@ -12,8 +12,7 @@
     .rates-table tr:nth-child(even) td{background:#f6faf7}
     .rates-table .total-row td{font-weight:700;background:#eef7f0}
     .form-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1.5rem;box-shadow:var(--shadow-soft);margin-bottom:1.75rem}
-    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.25rem}
-    @media(max-width:720px){.form-grid{grid-template-columns:1fr}}
+    .form-grid{display:grid;grid-template-columns:1fr;gap:1rem 1.25rem}
     .form-group{display:flex;flex-direction:column;gap:.35rem}
     .form-group.full{grid-column:1/-1}
     .form-group label{font-weight:600;font-size:.95rem}
@@ -31,8 +30,7 @@
     .alert-warn{background:#fffaf0;border:1px solid #f6ad55;color:#9c4221}
     .alert-success{background:#f0fff4;border:1px solid #9ae6b4;color:#276749}
     .alert-success[hidden],#paid-actions[hidden]{display:none}
-    .two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;margin-top:1.5rem}
-    @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+    .join-forms{margin-top:1.5rem}
     .side-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1.25rem;box-shadow:var(--shadow-soft);height:fit-content}
     .price-display{font-size:1.35rem;font-weight:700;color:var(--color-primary-dark);margin:.5rem 0 1rem}
   </style>
@@ -61,8 +59,13 @@
     </div>
     <h2>Subscription rates (new members)</h2>
     <div id="rates-table-wrap"></div>
+    <div class="side-card">
+      <h3>Membership Secretary</h3>
+      <p><strong>Moira Tarrant</strong><br>Bumbys, Fox Road, Mashbury<br>Chelmsford CM1 4TJ</p>
+      <p>Email: <a class="inline-link" href="mailto:moira.tarrant@outlook.com">moira.tarrant@outlook.com</a></p>
+    </div>
     <p style="font-size:.92rem;color:var(--color-muted)">* Cash only for € or US$. PayPal accepts cards in GBP.</p>
-    <div class="two-col">
+    <div class="join-forms">
       <div>
         <div class="form-card">
           <h2>Online membership application</h2>
@@ -125,13 +128,6 @@
           </div>
         </div>
       </div>
-      <aside>
-        <div class="side-card">
-          <h3>Membership Secretary</h3>
-          <p><strong>Moira Tarrant</strong><br>Bumbys, Fox Road, Mashbury<br>Chelmsford CM1 4TJ</p>
-          <p>Email: <a class="inline-link" href="mailto:moira.tarrant@outlook.com">moira.tarrant@outlook.com</a></p>
-        </div>
-      </aside>
     </div>
   </main>
   <div id="site-footer"></div>
