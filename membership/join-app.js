@@ -26,14 +26,14 @@ function buildRatesTable() {
   const w = document.getElementById("rates-table-wrap");
   if (!w) return;
   const rows = [
-    ["Single Annual", formatGBP(RATES.annual.UK.Single), "€25 / £20", formatGBP(RATES.annual.Other.Single), "$40"],
-    ["Enrolment Fee", formatGBP(5), "€5 / £5", formatGBP(5), "$10"],
-    ["Total enrolment", formatGBP(totalDue("UK", "Single")), "€30 / £25", formatGBP(totalDue("Other", "Single")), "$50"],
-    ["Family Annual", formatGBP(RATES.annual.UK.Family), "€30 / £23", formatGBP(RATES.annual.Other.Family), "$45"],
-    ["Enrolment Fee", formatGBP(5), "€5 / £5", formatGBP(5), "$10"],
-    ["Total enrolment", formatGBP(totalDue("UK", "Family")), "€35 / £28", formatGBP(totalDue("Other", "Family")), "$55"]
+    ["Single Annual", formatGBP(RATES.annual.UK.Single), formatGBP(RATES.annual.Europe.Single), "€25", formatGBP(RATES.annual.Other.Single), "$40"],
+    ["Enrolment Fee", formatGBP(RATES.joining.UK.Single), formatGBP(RATES.joining.Europe.Single), "€5", formatGBP(RATES.joining.Other.Single), "$10"],
+    ["Total enrolment", formatGBP(totalDue("UK", "Single")), formatGBP(totalDue("Europe", "Single")), "€30", formatGBP(totalDue("Other", "Single")), "$50"],
+    ["Family Annual", formatGBP(RATES.annual.UK.Family), formatGBP(RATES.annual.Europe.Family), "€30", formatGBP(RATES.annual.Other.Family), "$45"],
+    ["Enrolment Fee", formatGBP(RATES.joining.UK.Family), formatGBP(RATES.joining.Europe.Family), "€5", formatGBP(RATES.joining.Other.Family), "$10"],
+    ["Total enrolment", formatGBP(totalDue("UK", "Family")), formatGBP(totalDue("Europe", "Family")), "€35", formatGBP(totalDue("Other", "Family")), "$55"]
   ];
-  let h = '<table class="rates-table"><thead><tr><th></th><th colspan="2">Britain & Europe</th><th colspan="2">Other countries</th></tr><tr><th></th><th>UK</th><th>Europe</th><th>£</th><th>Cash only</th></tr></thead><tbody>';
+  let h = '<table class="rates-table"><thead><tr><th rowspan="2"></th><th rowspan="2">UK</th><th colspan="2">Europe</th><th colspan="2">Other countries</th></tr><tr><th>£</th><th>€ (cash only)</th><th>£</th><th>Cash only</th></tr></thead><tbody>';
   rows.forEach(function (r, i) {
     h += '<tr class="' + (i % 3 === 2 ? "total-row" : "") + '">';
     r.forEach(function (c) { h += "<td>" + c + "</td>"; });
