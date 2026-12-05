@@ -61,7 +61,7 @@
           for (const page of matches) {
             const item = document.createElement("li");
             const pageLink = document.createElement("a");
-            pageLink.href = `${issue.viewer}?page=${page}`;
+            pageLink.href = `${issue.viewer}#page-${page}`;
             pageLink.textContent = `Page ${page}`;
             item.append(pageLink);
             list.append(item);

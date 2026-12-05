@@ -1,7 +1,35 @@
-.issue-pdf {
+@media (min-width: 901px) {
+  #site-header {
+    display: none;
+  }
+}
+
+.issue-page {
+  margin: 2rem 0;
+  scroll-margin-top: 1rem;
+}
+
+.issue-page img {
   display: block;
   width: 100%;
-  height: 80vh;
-  min-height: 480px;
+  height: auto;
   border: 1px solid #dce8dc;
+}
+
+.issue-page figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.issue-page-picker nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.issue-page-picker nav a {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #dce8dc;
+  border-radius: 0.25rem;
 }
