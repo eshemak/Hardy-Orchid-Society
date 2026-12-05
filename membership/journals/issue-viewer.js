@@ -6,18 +6,18 @@ const reader = document.getElementById("issue-reader");
 const status = document.getElementById("reader-status");
 const controls = document.getElementById("reader-controls");
 const container = document.getElementById("page-container");
-const canvas = document.getElementById("page-canvas");
+const pageList = document.getElementById("page-list");
 const pageInput = document.getElementById("page-number");
 const pageCount = document.getElementById("page-count");
 const previous = document.getElementById("previous-page");
 const next = document.getElementById("next-page");
 const zoomIn = document.getElementById("zoom-in");
 const zoomOut = document.getElementById("zoom-out");
+const pages = [];
 let documentPdf;
 let currentPage = 1;
 let zoom = 1;
-let renderTask;
-let renderId = 0;
+let observer;
 
 function requestedPage() {
   const hash = /^#page-(\d+)$/.exec(window.location.hash);
@@ -25,55 +25,102 @@ function requestedPage() {
 }
 
 function updateControls() {
-  pageInput.value = currentPage;
+  if (document.activeElement !== pageInput) pageInput.value = currentPage;
   previous.disabled = currentPage === 1;
   next.disabled = currentPage === documentPdf.numPages;
   zoomOut.disabled = zoom <= 1;
   zoomIn.disabled = zoom >= 2.5;
 }
 
-async function renderPage() {
-  const id = ++renderId;
-  const previousTask = renderTask;
-  if (previousTask) previousTask.cancel();
-  updateControls();
-  status.textContent = `Loading page ${currentPage} of ${documentPdf.numPages}…`;
+function releasePage(state) {
+  state.version++;
+  if (state.task) state.task.cancel();
+  state.task = null;
+  if (state.canvas) state.canvas.remove();
+  state.canvas = null;
+}
+
+async function renderPage(state) {
+  if (state.canvas || state.failed) return;
+  const version = ++state.version;
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", `Page ${state.number} of ${documentPdf.numPages}`);
+  state.canvas = canvas;
+  state.element.append(canvas);
   try {
-    if (previousTask) {
-      try {
-        await previousTask.promise;
-      } catch (error) {
-        if (error.name !== "RenderingCancelledException") throw error;
-      }
-    }
-    if (id !== renderId) return;
-    if (renderTask === previousTask) renderTask = null;
-    const page = await documentPdf.getPage(currentPage);
-    if (id !== renderId) return;
-    const original = page.getViewport({ scale: 1 });
-    const scale = (container.clientWidth / original.width) * zoom;
-    const viewport = page.getViewport({ scale });
+    const base = state.page.getViewport({ scale: 1 });
+    const viewport = state.page.getViewport({ scale: state.element.clientWidth / base.width });
     const pixelScale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(16000000 / (viewport.width * viewport.height)));
     canvas.width = Math.ceil(viewport.width * pixelScale);
     canvas.height = Math.ceil(viewport.height * pixelScale);
-    canvas.style.width = `${viewport.width}px`;
-    canvas.style.height = `${viewport.height}px`;
-    canvas.setAttribute("aria-label", `Page ${currentPage} of ${documentPdf.numPages}`);
-    renderTask = page.render({
+    const task = state.page.render({
       canvasContext: canvas.getContext("2d"),
       viewport,
       transform: [pixelScale, 0, 0, pixelScale, 0, 0]
     });
-    await renderTask.promise;
-    if (id !== renderId) return;
-    renderTask = null;
-    status.textContent = `Page ${currentPage} of ${documentPdf.numPages}.`;
+    state.task = task;
+    await task.promise;
+    if (version === state.version) state.task = null;
   } catch (error) {
-    if (id !== renderId) return;
-    renderTask = null;
-    console.error("Could not display the journal page:", error);
-    status.textContent = "This page could not be displayed. Please try again or download the PDF.";
+    if (version !== state.version) return;
+    state.task = null;
+    state.canvas = null;
+    canvas.remove();
+    state.failed = true;
+    console.error(`Could not display page ${state.number}:`, error);
+    status.textContent = `Page ${state.number} could not be displayed.`;
+    const message = document.createElement("div");
+    message.className = "pdf-page-error";
+    message.textContent = `Page ${state.number} could not be displayed. `;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", () => {
+      state.failed = false;
+      message.remove();
+      renderPage(state);
+    });
+    message.append(retry);
+    state.element.append(message);
+  } finally {
+    if (version !== state.version) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
+}
+
+function refreshVisiblePages() {
+  const bounds = container.getBoundingClientRect();
+  for (const state of pages) {
+    const rect = state.element.getBoundingClientRect();
+    if (rect.bottom >= bounds.top - 500 && rect.top <= bounds.bottom + 500) {
+      renderPage(state);
+    } else {
+      releasePage(state);
+    }
+  }
+}
+
+function updateVisiblePage() {
+  const bounds = container.getBoundingClientRect();
+  const position = bounds.top + Math.min(bounds.height * 0.2, 100);
+  let visible = pages[0];
+  for (const state of pages) {
+    if (state.element.getBoundingClientRect().top <= position) visible = state;
+    else break;
+  }
+  if (container.scrollHeight - container.clientHeight - container.scrollTop <= 2) {
+    visible = pages[pages.length - 1];
+  }
+  if (visible.number !== currentPage) {
+    currentPage = visible.number;
+    history.replaceState(null, "", `#page-${currentPage}`);
+  }
+  updateControls();
+  status.textContent = `Page ${currentPage} of ${documentPdf.numPages}.`;
+  if (!observer) refreshVisiblePages();
 }
 
 function goToPage(page) {
@@ -83,8 +130,20 @@ function goToPage(page) {
     return;
   }
   currentPage = page;
+  const target = pages[page - 1].element;
+  container.scrollTop += target.getBoundingClientRect().top - container.getBoundingClientRect().top - 1;
   history.replaceState(null, "", `#page-${page}`);
-  renderPage();
+  updateControls();
+  status.textContent = `Page ${page} of ${documentPdf.numPages}.`;
+  if (!observer) refreshVisiblePages();
+}
+
+function refreshRendering() {
+  if (observer) observer.disconnect();
+  for (const state of pages) releasePage(state);
+  pageList.style.width = `${zoom * 100}%`;
+  if (observer) for (const state of pages) observer.observe(state.element);
+  goToPage(currentPage);
 }
 
 try {
@@ -95,16 +154,32 @@ try {
     cMapPacked: true,
     standardFontDataUrl: new URL("./pdfjs/standard_fonts/", import.meta.url).href
   }).promise;
+  const pdfPages = await Promise.all(
+    Array.from({ length: documentPdf.numPages }, (_, index) => documentPdf.getPage(index + 1))
+  );
+  pdfPages.forEach((page, index) => {
+    const element = document.createElement("div");
+    const base = page.getViewport({ scale: 1 });
+    element.className = "pdf-page";
+    element.id = `page-${index + 1}`;
+    element.style.aspectRatio = `${base.width} / ${base.height}`;
+    pageList.append(element);
+    pages.push({ page, element, number: index + 1, canvas: null, task: null, version: 0, failed: false });
+  });
   pageInput.max = documentPdf.numPages;
   pageCount.textContent = `of ${documentPdf.numPages}`;
-  const page = requestedPage();
-  let invalidPage = false;
-  if (page !== null && /^[1-9]\d*$/.test(page) && Number(page) <= documentPdf.numPages) {
-    currentPage = Number(page);
-  } else if (page !== null) {
-    invalidPage = true;
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const state = pages[Number(entry.target.id.slice(5)) - 1];
+        if (entry.isIntersecting) renderPage(state);
+        else releasePage(state);
+      }
+    }, { root: container, rootMargin: "500px" });
+    for (const state of pages) observer.observe(state.element);
   }
   controls.hidden = false;
+  container.addEventListener("scroll", updateVisiblePage, { passive: true });
   previous.addEventListener("click", () => goToPage(currentPage - 1));
   next.addEventListener("click", () => goToPage(currentPage + 1));
   document.getElementById("page-form").addEventListener("submit", (event) => {
@@ -113,11 +188,11 @@ try {
   });
   zoomIn.addEventListener("click", () => {
     zoom = Math.min(2.5, zoom + 0.25);
-    renderPage();
+    refreshRendering();
   });
   zoomOut.addEventListener("click", () => {
     zoom = Math.max(1, zoom - 0.25);
-    renderPage();
+    refreshRendering();
   });
   window.addEventListener("hashchange", () => {
     const page = requestedPage();
@@ -126,11 +201,14 @@ try {
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderPage, 150);
+    resizeTimer = setTimeout(refreshRendering, 150);
   });
-  await renderPage();
-  if (invalidPage && status.textContent === `Page 1 of ${documentPdf.numPages}.`) {
-    status.textContent = `Page not found. Showing page 1 of ${documentPdf.numPages}.`;
+  const page = requestedPage();
+  if (page !== null && /^[1-9]\d*$/.test(page) && Number(page) <= documentPdf.numPages) {
+    goToPage(Number(page));
+  } else {
+    goToPage(1);
+    if (page !== null) status.textContent = `Page not found. Showing page 1 of ${documentPdf.numPages}.`;
   }
 } catch (error) {
   console.error("Could not load the journal PDF:", error);
