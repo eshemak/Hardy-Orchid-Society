@@ -46,7 +46,7 @@
         const section = document.createElement("section");
         const heading = document.createElement("h2");
         const link = document.createElement("a");
-        link.href = issue.viewer;
+        link.href = issue.pdf;
         link.textContent = `${issue.title} – ${issue.date}`;
         heading.append(link);
         section.append(heading);
@@ -61,7 +61,7 @@
           for (const page of matches) {
             const item = document.createElement("li");
             const pageLink = document.createElement("a");
-            pageLink.href = `${issue.viewer}#page-${page}`;
+            pageLink.href = `${issue.pdf}#page=${page}`;
             pageLink.textContent = `Page ${page}`;
             item.append(pageLink);
             list.append(item);
