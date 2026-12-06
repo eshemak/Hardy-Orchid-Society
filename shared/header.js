@@ -62,16 +62,21 @@
   const breadcrumbMount = document.getElementById("site-breadcrumbs");
   if (breadcrumbMount) {
     const pageTitle = breadcrumbMount.dataset.pageTitle ? escapeHtml(breadcrumbMount.dataset.pageTitle) : "";
-    const parentTitle = breadcrumbMount.dataset.parentTitle ? escapeHtml(breadcrumbMount.dataset.parentTitle) : "";
-    const parentPath = breadcrumbMount.dataset.parentPath;
-    const safeParentHref = getSafeInternalHref(parentPath);
+    const ancestors = breadcrumbMount.dataset.breadcrumbs
+      ? JSON.parse(breadcrumbMount.dataset.breadcrumbs)
+      : [{ title: breadcrumbMount.dataset.parentTitle, path: breadcrumbMount.dataset.parentPath }];
+    if (!Array.isArray(ancestors)) throw new TypeError("Breadcrumb data must be an array.");
     const isHome = current === root || current === root + "index.html";
     const parts = [isHome
       ? '<li><span aria-current="page">Home</span></li>'
       : `<li><a href="${root}index.html">Home</a></li>`];
 
-    if (parentTitle && safeParentHref) {
-      parts.push(`<li><a href="${safeParentHref}">${parentTitle}</a></li>`);
+    for (const ancestor of ancestors) {
+      if (typeof ancestor?.title !== "string" || typeof ancestor.path !== "string") continue;
+      const safeHref = getSafeInternalHref(ancestor.path);
+      if (safeHref) {
+        parts.push(`<li><a href="${safeHref}">${escapeHtml(ancestor.title)}</a></li>`);
+      }
     }
 
     if (pageTitle) {
