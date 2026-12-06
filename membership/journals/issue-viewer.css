@@ -29,7 +29,7 @@
 .issue-download {
   background: var(--color-primary-dark);
   color: #fff;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .issue-download:hover,

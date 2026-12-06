@@ -6,6 +6,8 @@ When adding an issue, create a reader page following the existing examples, and 
 
 For individual article pages, use the redacted PDF as the source, proofread the text and scientific names against the original pages, and check that no personal contact details are published. Link to the article from `articles.html` and `article-index.html`, and include the author, issue date, original page link and PDF download. Leave articles not yet proofread linked to the issue.
 
+The alphabetical article index combines titles, authors and selected subjects and species. Add verified entries and issue/page references for new issues, maintaining alphabetical order and the key identifying each issue. Page references link to the original reader; add a separate article link when a proofread article page exists.
+
 The website reader uses the locally hosted PDF.js 4.10.38 distribution, including its Apache 2.0 license in `pdfjs/LICENSE`. It renders nearby pages of the redacted PDF as the reader scrolls, without sending the document to a third party.
 
 When changing reader markup or assets incompatibly, update the version query on both reader asset URLs and the issue links in the archive and search data so visitors receive matching files rather than cached older versions.
