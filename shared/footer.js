@@ -24,6 +24,7 @@
             <li><a href="${root}about/contact.html">Contact</a></li>
             <li><a href="${root}sitemap.html">Sitemap</a></li>
             <li><a href="${root}login.html?next=${encodeURIComponent(window.location.pathname)}">Admin login</a></li>
+            <li><a href="${root}admin-guide.html">Administrator editing guide</a></li>
           </ul>
         </div>
         <div class="footer-section">
