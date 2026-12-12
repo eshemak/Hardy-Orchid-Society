@@ -1,0 +1,33 @@
+.cms-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  padding: .65rem 1rem;
+  background: #e8f2eb;
+  border-bottom: 1px solid #a8c9b3;
+  color: #163123;
+  font: 1rem/1.4 Arial, sans-serif;
+}
+.cms-bar button, .cms-bar input, .cms-bar a {
+  font: inherit;
+}
+.cms-bar button, .cms-bar a {
+  padding: .4rem .65rem;
+}
+.cms-bar button { cursor: pointer; }
+.cms-bar input[type="text"] { min-width: 13rem; padding: .4rem; }
+.cms-bar [hidden] { display: none; }
+.cms-message { flex-basis: 100%; }
+.cms-message:empty { display: none; }
+.cms-editing [contenteditable="true"] {
+  outline: 2px dashed #1a6b4a;
+  outline-offset: 3px;
+}
+.cms-login { max-width: 32rem; margin: 3rem auto; padding: 1.5rem; }
+.cms-login label { display: block; margin-top: 1rem; }
+.cms-login input { display: block; width: 100%; padding: .6rem; }
+.cms-login button { margin-top: 1rem; padding: .6rem 1rem; }
