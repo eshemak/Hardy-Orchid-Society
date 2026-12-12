@@ -12,6 +12,7 @@
   color: #163123;
   font: 1rem/1.4 Arial, sans-serif;
 }
+.cms-bar[hidden] { display: none; }
 .cms-bar button, .cms-bar input, .cms-bar a {
   font: inherit;
 }

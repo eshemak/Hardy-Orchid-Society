@@ -6,9 +6,9 @@
   const page = location.pathname.slice(root.length);
   const bar = document.createElement("div");
   bar.className = "cms-bar";
+  bar.hidden = true;
   bar.setAttribute("aria-label", "Identification guide administration");
   bar.innerHTML = `
-    <a class="cms-login-link">Administrator login</a>
     <button class="cms-edit" type="button" aria-label="Edit this page" title="Edit this page" hidden>✎ Edit page</button>
     <button class="cms-logout" type="button" hidden>Sign out</button>
     <button class="cms-bold" type="button" hidden>Bold</button>
@@ -21,8 +21,10 @@
     <span class="cms-message" role="status" aria-live="polite"></span>`;
   document.body.prepend(bar);
   const $ = (selector) => bar.querySelector(selector);
-  const message = (text) => { $(".cms-message").textContent = text; };
-  $(".cms-login-link").href = root + "admin-login.html?next=" + encodeURIComponent(location.pathname);
+  const message = (text) => {
+    $(".cms-message").textContent = text;
+    if (text) bar.hidden = false;
+  };
   if (!window.supabase) {
     message("The editing service could not be loaded; the original page is shown.");
     return;
@@ -141,9 +143,9 @@
         message("This account is not an identification guide administrator.");
         return;
       }
-      $(".cms-login-link").hidden = true;
       $(".cms-edit").hidden = false;
       $(".cms-logout").hidden = false;
+      bar.hidden = false;
     } catch (error) {
       message("Could not check administrator access: " + error.message);
     }
