@@ -76,7 +76,10 @@ begin
   for update of a, u;
 
   if old_hash is null or current_hash is null or current_hash not like '$2a$%'
-     or new_password is null or octet_length(new_password) > 72 then
+     or new_password is null or octet_length(new_password) > 72
+     or char_length(new_password) < 12 or new_password !~ '[A-Z]'
+     or new_password !~ '[a-z]' or new_password !~ '[0-9]'
+     or new_password !~ '[[:punct:]]' then
     return false;
   end if;
   if extensions.crypt(new_password, current_hash) <> current_hash

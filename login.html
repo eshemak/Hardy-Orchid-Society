@@ -28,10 +28,11 @@
     </form>
     <form id="password-form" hidden>
       <p id="password-instructions"></p>
+      <p id="password-requirements">Use at least 12 characters, including an uppercase letter, a lowercase letter, a number and a special character.</p>
       <label for="new-password">New password</label>
-      <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="12" aria-describedby="password-requirements" required>
       <label for="confirm-password">Confirm new password</label>
-      <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+      <input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required>
       <button type="submit">Save password</button>
       <button id="cancel-password" type="button">Sign out</button>
     </form>

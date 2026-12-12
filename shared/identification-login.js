@@ -120,6 +120,13 @@
       message.textContent = "The passwords do not match.";
       return;
     }
+    const symbols = "!@#$%^&*()_+-=[]{};':\"\\|<>?,./`~";
+    if (Array.from(password).length < 12 || !/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password) || !/[0-9]/.test(password) ||
+        !Array.from(password).some((character) => symbols.includes(character))) {
+      message.textContent = "Use at least 12 characters, including an uppercase letter, a lowercase letter, a number and a special character.";
+      return;
+    }
     if (new TextEncoder().encode(password).length > 72) {
       message.textContent = "The password must be no more than 72 bytes.";
       return;
