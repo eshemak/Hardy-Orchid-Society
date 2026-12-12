@@ -19,6 +19,22 @@
       <input id="password" type="password" autocomplete="current-password" required>
       <button type="submit">Sign in</button>
     </form>
+    <button id="show-reset" type="button">Forgot password?</button>
+    <form id="reset-form" hidden>
+      <label for="reset-email">Administrator email</label>
+      <input id="reset-email" type="email" autocomplete="email" required>
+      <button type="submit">Send reset link</button>
+      <button class="back-to-login" type="button">Back to sign in</button>
+    </form>
+    <form id="password-form" hidden>
+      <p id="password-instructions"></p>
+      <label for="new-password">New password</label>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="confirm-password">Confirm new password</label>
+      <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+      <button type="submit">Save password</button>
+      <button id="cancel-password" type="button">Sign out</button>
+    </form>
     <p id="login-message" role="status" aria-live="polite"></p>
     <p><a href="/Hardy-Orchid-Society/Identification-guide.html">Back to the identification guide</a></p>
   </main>

@@ -140,7 +140,11 @@
       const admin = await client.rpc("is_identification_admin");
       if (admin.error) throw admin.error;
       if (!admin.data) {
-        message("This account is not an identification guide administrator.");
+        const status = await client.rpc("identification_admin_status");
+        if (status.error) throw status.error;
+        message(status.data === "password_change_required"
+          ? "Change your temporary password before editing. Use Admin login in the footer."
+          : "This account is not an identification guide administrator.");
         return;
       }
       $(".cms-edit").hidden = false;

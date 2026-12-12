@@ -1,23 +1,9 @@
--- Run in the Supabase SQL editor as the project owner.
+-- Run identification-passwords.sql first, then run this file as the project owner.
 create table if not exists public.identification_admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 revoke all on public.identification_admins from anon, authenticated;
 alter table public.identification_admins enable row level security;
-
-create or replace function public.is_identification_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = pg_catalog, public
-as $$
-  select exists (
-    select 1 from public.identification_admins where user_id = auth.uid()
-  );
-$$;
-revoke all on function public.is_identification_admin() from public, anon;
-grant execute on function public.is_identification_admin() to authenticated;
 
 create table if not exists public.identification_pages (
   path text primary key check (
