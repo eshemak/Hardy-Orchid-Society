@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrator login – Hardy Orchid Society</title>
+  <link rel="stylesheet" href="/Hardy-Orchid-Society/style.css?v=2">
+  <link rel="stylesheet" href="/Hardy-Orchid-Society/shared/identification-editor.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="site-main cms-login">
+    <h1>Administrator login</h1>
+    <p>Sign in with an administrator account to edit the identification guide.</p>
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="login-message" role="status" aria-live="polite"></p>
+    <p><a href="/Hardy-Orchid-Society/Identification-guide.html">Back to the identification guide</a></p>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/Hardy-Orchid-Society/shared/header.js"></script>
+  <script src="/Hardy-Orchid-Society/shared/footer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="/Hardy-Orchid-Society/shared/identification-config.js"></script>
+  <script src="/Hardy-Orchid-Society/shared/identification-login.js"></script>
+</body>
+</html>
