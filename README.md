@@ -28,16 +28,18 @@ The identification guide, the orchid profiles linked from it, and the checklist 
 
 ### Supabase setup
 
-1. In the project's SQL editor, run `supabase/identification-guide.sql`. It creates public-read pages, an administrator allowlist, row-level security policies, and a public `identification-media` storage bucket. Do not run it if a bucket with that name already contains private files: it makes that bucket public.
-2. In Authentication, disable public sign-ups. Create each administrator in the Authentication dashboard with an email and password, confirm the account, and deliver the credentials securely. This site does not provide an invitation or password-reset flow. Add the Auth user UUID to the allowlist using the SQL editor:
+1. In the project's SQL editor, run `supabase/identification-passwords.sql`, then run `supabase/identification-guide.sql`. The scripts create public-read pages, an administrator allowlist, row-level security policies, and a public `identification-media` storage bucket. Do not run the guide script if a bucket with that name already contains private files: it makes that bucket public.
+2. In Authentication, disable public sign-ups. Configure the Auth URL settings to allow `https://eshemak.github.io/Hardy-Orchid-Society/login.html` as a redirect URL (including its `?recovery=1` query), and configure email delivery so administrators can receive password reset messages. Supabase's default email service may only deliver to project team addresses; use custom SMTP for other administrators. Create each administrator in the Authentication dashboard with an email and a unique temporary password, confirm the account, and deliver the credentials securely. Add the Auth user UUID to the allowlist using the SQL editor:
 
    ```sql
    insert into public.identification_admins (user_id)
    values ('AUTH-USER-UUID');
    ```
 
-   Repeat for each administrator. Remove their row to revoke editing access. A signed-in user is not an administrator unless their UUID is in this table. Never place a service-role or secret key in the site.
+   Repeat for each administrator. Administrators must change the temporary password on first sign-in before editing or uploading. The password setup expects Supabase's standard bcrypt password hashes; the SQL fails rather than weakening enforcement if another password format is in use. Remove their row to revoke editing access. A signed-in user is not an administrator unless their UUID is in this table. Never place a service-role or secret key in the site.
 3. `shared/identification-config.js` contains the project's URL and public publishable key. If the project changes, update those values; these are intentionally public and rely on the SQL policies for security.
 4. Deploy the site, then use **Admin login** in the footer. Sign in, select the pencil on an editable page, edit the page, and select **Save**. Use **Upload and insert** to add a JPEG, PNG, GIF, WebP or PDF up to 10 MB at the cursor. Enter descriptive alt text for images or a link title for PDFs. Files in the bucket are public as soon as they are uploaded, even before saving the page; cancelling an edit does not remove them.
 
 The editor detects conflicting saves by another administrator. If a conflict occurs, copy your unsaved changes before cancelling and reloading the current version. Manage unused uploads and backups through Supabase. Back up the database and storage separately from GitHub.
+
+Administrators can use **Forgot password?** on the login page to receive a reset link. Existing installations must run `supabase/identification-passwords.sql` before deploying this version; existing administrators will be required to change their current password on their next sign-in. If the password was changed but finishing setup failed, sign in again using the new password.
