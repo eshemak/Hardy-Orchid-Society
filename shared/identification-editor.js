@@ -11,6 +11,7 @@
   bar.innerHTML = `
     <button class="cms-edit" type="button" aria-label="Edit this page" title="Edit this page" hidden>✎ Edit page</button>
     <button class="cms-logout" type="button" hidden>Sign out</button>
+    <a class="cms-guide" href="/Hardy-Orchid-Society/admin-guide.html" hidden>Editing guide</a>
     <button class="cms-bold" type="button" hidden>Bold</button>
     <button class="cms-italic" type="button" hidden>Italic</button>
     <label class="cms-upload-label" hidden>Image or document <input class="cms-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"></label>
@@ -149,6 +150,7 @@
       }
       $(".cms-edit").hidden = false;
       $(".cms-logout").hidden = false;
+      $(".cms-guide").hidden = false;
       bar.hidden = false;
     } catch (error) {
       message("Could not check administrator access: " + error.message);
